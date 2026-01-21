@@ -37,13 +37,247 @@
                                 "path",
                                 (e.target as HTMLInputElement).value,
                             )}
-                        placeholder="e.g. data.users.0"
+                        placeholder="e.g. data.users"
+                    />
+                </div>
+            {:else if step.type === "FilterItems"}
+                <div class="field">
+                    <label for="filter-key">Key</label>
+                    <input
+                        id="filter-key"
+                        type="text"
+                        value={step.params.key}
+                        oninput={(e) =>
+                            updateParam(
+                                "key",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="filter-op">Operator</label>
+                    <select
+                        id="filter-op"
+                        value={step.params.op}
+                        onchange={(e) =>
+                            updateParam(
+                                "op",
+                                (e.target as HTMLSelectElement).value,
+                            )}
+                    >
+                        <option value="eq">=</option>
+                        <option value="neq">!=</option>
+                        <option value="gt">&gt;</option>
+                        <option value="lt">&lt;</option>
+                        <option value="contains">contains</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="filter-value">Value (JSON)</label>
+                    <input
+                        id="filter-value"
+                        type="text"
+                        value={JSON.stringify(step.params.target)}
+                        oninput={(e) => {
+                            try {
+                                updateParam(
+                                    "target",
+                                    JSON.parse(
+                                        (e.target as HTMLInputElement).value,
+                                    ),
+                                );
+                            } catch {}
+                        }}
+                    />
+                </div>
+            {:else if step.type === "KeepKeys"}
+                <div class="field">
+                    <label for="keep-keys">Keys (comma separated)</label>
+                    <input
+                        id="keep-keys"
+                        type="text"
+                        value={step.params.keys.join(", ")}
+                        oninput={(e) =>
+                            updateParam(
+                                "keys",
+                                (e.target as HTMLInputElement).value
+                                    .split(",")
+                                    .map((k) => k.trim())
+                                    .filter((k) => k),
+                            )}
+                    />
+                </div>
+            {:else if step.type === "RenameKeys"}
+                <div class="field">
+                    <label for="rename-mapping">Mapping (Key: NewName)</label>
+                    <textarea
+                        id="rename-mapping"
+                        rows="5"
+                        value={Object.entries(step.params.mapping)
+                            .map(([k, v]) => `${k}: ${v}`)
+                            .join("\n")}
+                        oninput={(e) => {
+                            const mapping: Record<string, string> = {};
+                            (e.target as HTMLTextAreaElement).value
+                                .split("\n")
+                                .forEach((line) => {
+                                    const [k, ...rest] = line.split(":");
+                                    if (k && rest.length > 0)
+                                        mapping[k.trim()] = rest
+                                            .join(":")
+                                            .trim();
+                                });
+                            updateParam("mapping", mapping);
+                        }}
+                    ></textarea>
+                </div>
+            {:else if step.type === "Flatten"}
+                <div class="field">
+                    <label for="separator">Separator</label>
+                    <input
+                        id="separator"
+                        type="text"
+                        value={step.params.separator || "."}
+                        oninput={(e) =>
+                            updateParam(
+                                "separator",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+            {:else if step.type === "Nest"}
+                <div class="field">
+                    <label for="nest-key">Nest Under Key</label>
+                    <input
+                        id="nest-key"
+                        type="text"
+                        value={step.params.key}
+                        oninput={(e) =>
+                            updateParam(
+                                "key",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="nest-path">Target Keys (comma separated)</label>
+                    <input
+                        id="nest-path"
+                        type="text"
+                        value={step.params.path.join(", ")}
+                        oninput={(e) =>
+                            updateParam(
+                                "path",
+                                (e.target as HTMLInputElement).value
+                                    .split(",")
+                                    .map((k) => k.trim())
+                                    .filter((k) => k),
+                            )}
+                    />
+                </div>
+            {:else if step.type === "ConvertType"}
+                <div class="field">
+                    <label for="convert-key">Key</label>
+                    <input
+                        id="convert-key"
+                        type="text"
+                        value={step.params.key}
+                        oninput={(e) =>
+                            updateParam(
+                                "key",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="target-type">Target Type</label>
+                    <select
+                        id="target-type"
+                        value={step.params.target_type}
+                        onchange={(e) =>
+                            updateParam(
+                                "target_type",
+                                (e.target as HTMLSelectElement).value,
+                            )}
+                    >
+                        <option value="string">String</option>
+                        <option value="number">Number</option>
+                        <option value="boolean">Boolean</option>
+                    </select>
+                </div>
+            {:else if step.type === "FormatDate"}
+                <div class="field">
+                    <label for="date-key">Key</label>
+                    <input
+                        id="date-key"
+                        type="text"
+                        value={step.params.key}
+                        oninput={(e) =>
+                            updateParam(
+                                "key",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="date-fmt">Format (strftime)</label>
+                    <input
+                        id="date-fmt"
+                        type="text"
+                        value={step.params.format}
+                        oninput={(e) =>
+                            updateParam(
+                                "format",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+            {:else if step.type === "CombineValues"}
+                <div class="field">
+                    <label for="combine-dest">Destination Key</label>
+                    <input
+                        id="combine-dest"
+                        type="text"
+                        value={step.params.dest_key}
+                        oninput={(e) =>
+                            updateParam(
+                                "dest_key",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="combine-sep">Separator</label>
+                    <input
+                        id="combine-sep"
+                        type="text"
+                        value={step.params.separator}
+                        oninput={(e) =>
+                            updateParam(
+                                "separator",
+                                (e.target as HTMLInputElement).value,
+                            )}
+                    />
+                </div>
+                <div class="field">
+                    <label for="combine-keys"
+                        >Source Keys (comma separated)</label
+                    >
+                    <input
+                        id="combine-keys"
+                        type="text"
+                        value={step.params.keys.join(", ")}
+                        oninput={(e) =>
+                            updateParam(
+                                "keys",
+                                (e.target as HTMLInputElement).value
+                                    .split(",")
+                                    .map((k) => k.trim())
+                                    .filter((k) => k),
+                            )}
                     />
                 </div>
             {/if}
-
-            <!-- TODO: Add forms for other step types -->
-            <p class="todo">Form for {step.type} is TBD</p>
         </div>
     {:else}
         <div class="no-selection">Select a step to configure</div>
@@ -80,23 +314,26 @@
         margin-bottom: 4px;
     }
 
-    input {
+    input,
+    textarea,
+    select {
         width: 100%;
         background-color: var(--bg-primary);
         border: 1px solid var(--border);
         color: var(--text-primary);
         padding: 4px 8px;
         font-size: 12px;
+        font-family: inherit;
     }
 
-    input:focus {
+    textarea {
+        resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
         border-color: var(--accent);
         outline: none;
-    }
-
-    .todo {
-        font-size: 10px;
-        color: var(--text-muted);
-        font-style: italic;
     }
 </style>
