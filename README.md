@@ -140,6 +140,22 @@ npm run tauri dev
 
 初回起動時は、Rust の依存関係（約400個のクレート）をダウンロード・コンパイルするため、数分かかります。2回目以降は高速に起動します。
 
+### 4. トラブルシューティング
+
+#### "failed to run 'cargo metadata' ... program not found" エラー
+
+Rust（cargo）がインストールされているものの、実行パスが通っていない場合に発生します。
+
+**解決策 1: ターミナルの再起動（推奨）**
+Visual Studio Code または使用しているターミナルを一度完全に終了し、再度開いてください。
+
+**解決策 2: PATHの手動更新**
+PowerShellで以下を実行し、現在のセッションにパスを一時的に追加します：
+```powershell
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+npm run tauri dev
+```
+
 ---
 
 ## 📦 開発コマンド

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tauri-appfluxjson",
+  "productName": "fluxjson",
   "version": "0.1.0",
   "identifier": "com.fluxjson.app",
   "build": {
@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-appfluxjson",
-        "width": 800,
-        "height": 600
+        "title": "FluxJSON",
+        "width": 1200,
+        "height": 800
       }
     ],
     "security": {
