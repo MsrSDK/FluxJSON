@@ -1,11 +1,16 @@
 <script lang="ts">
     import { appState } from "../../stores/appState.svelte";
     import TreeItem from "./TreeItem.svelte";
+
+    interface Props {
+        data?: any;
+    }
+    let { data = appState.processedJson }: Props = $props();
 </script>
 
 <div class="viewer tree-view">
-    {#if appState.processedJson}
-        <TreeItem value={appState.processedJson} />
+    {#if data}
+        <TreeItem value={data} />
     {:else}
         <div class="empty">No data to display</div>
     {/if}

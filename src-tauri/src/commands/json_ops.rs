@@ -12,10 +12,10 @@ pub async fn load_json_file(path: String) -> Result<Value, String> {
 }
 
 #[command]
-pub async fn save_json_file(path: String, content: Value) -> Result<(), String> {
+pub async fn save_json_file(path: String, data: Value) -> Result<(), String> {
     let file = File::create(&path).map_err(|e| e.to_string())?;
     let mut writer = BufWriter::new(file);
-    serde_json::to_writer_pretty(&mut writer, &content).map_err(|e| e.to_string())?;
+    serde_json::to_writer_pretty(&mut writer, &data).map_err(|e| e.to_string())?;
     writer.flush().map_err(|e| e.to_string())?;
     Ok(())
 }

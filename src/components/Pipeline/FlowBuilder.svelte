@@ -51,14 +51,16 @@
 
 <div class="flow-builder">
     <div class="step-list">
-        {#each appState.pipelineSteps as step, i}
-            <StepCard
-                {step}
-                index={i}
-                active={appState.selectedStepIndex === i}
-                onSelect={() => (appState.selectedStepIndex = i)}
-                onDelete={() => appState.removeStep(i)}
-            />
+        {#each appState.pipelineSteps as step, i (step)}
+            <div class="step-item">
+                <StepCard
+                    {step}
+                    index={i}
+                    active={appState.selectedStepIndex === i}
+                    onSelect={() => (appState.selectedStepIndex = i)}
+                    onDelete={() => appState.removeStep(i)}
+                />
+            </div>
         {/each}
 
         {#if appState.pipelineSteps.length === 0}
@@ -110,5 +112,9 @@
         border: 1px solid var(--border);
         padding: 4px;
         font-size: 12px;
+    }
+
+    .step-item {
+        margin-bottom: 8px;
     }
 </style>

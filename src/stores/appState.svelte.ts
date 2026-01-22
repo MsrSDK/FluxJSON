@@ -34,13 +34,26 @@ class AppState {
 
     // ステップを更新
     async updateStep(index: number, step: PipelineStep) {
-        this.pipelineSteps[index] = step;
-        await this.runPipeline();
+        if (index >= 0 && index < this.pipelineSteps.length) {
+            this.pipelineSteps[index] = step;
+            this.runPipeline();
+        }
     }
+
 
     // ステップを削除
     async removeStep(index: number) {
-        this.pipelineSteps.splice(index, 1);
+        if (index >= 0 && index < this.pipelineSteps.length) {
+            this.pipelineSteps.splice(index, 1);
+            // Adjust selectedStepIndex if the removed step was selected or before the selected one
+            if (this.selectedStepIndex !== null) {
+                if (this.selectedStepIndex === index) {
+                    this.selectedStepIndex = null; // Removed the selected step
+                } else if (this.selectedStepIndex > index) {
+                    this.selectedStepIndex--; // Shift selected index if a step before it was removed
+                }
+            }
+        }
         await this.runPipeline();
     }
 
@@ -84,6 +97,26 @@ class AppState {
         } catch (e: any) {
             this.error = e.toString();
             console.error("File loading failed:", e);
+        } finally {
+            this.isProcessing = false;
+        }
+    }
+    // ファイルへ保存 (JSON or CSV)
+    async saveFile(path: string) {
+        if (!this.processedJson) return;
+
+        this.isProcessing = true;
+        this.error = null;
+        try {
+            if (path.toLowerCase().endsWith('.csv')) {
+                // 配列データである必要がある
+                await invoke("export_to_csv", { path, data: this.processedJson });
+            } else {
+                await invoke("save_json_file", { path, data: this.processedJson });
+            }
+        } catch (e: any) {
+            this.error = e.toString();
+            console.error("File saving failed:", e);
         } finally {
             this.isProcessing = false;
         }

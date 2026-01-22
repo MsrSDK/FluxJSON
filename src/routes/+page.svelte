@@ -15,8 +15,8 @@
         features: ["High Performance", "Rust Backend", "Svelte Frontend"],
         stats: {
           performance: 100,
-          reliability: 95
-        }
+          reliability: 95,
+        },
       });
     }
   });
@@ -24,14 +24,10 @@
 
 <ViewSwitcher />
 
-{#if appState.viewMode === 'tree'}
+{#if appState.viewMode === "tree"}
   <TreeView />
-{:else if appState.viewMode === 'table'}
+{:else if appState.viewMode === "table"}
   <TableView />
-{:else if appState.viewMode === 'text'}
+{:else if appState.viewMode === "text"}
   <TextView />
 {/if}
-
-<style>
-  /* ページ固有のスタイル（必要に応じて） */
-</style>

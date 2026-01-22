@@ -73,21 +73,25 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="filter-value">Value (JSON)</label>
+                    <label for="filter-value">Value (JSON or String)</label>
                     <input
                         id="filter-value"
                         type="text"
-                        value={JSON.stringify(step.params.target)}
+                        value={typeof step.params.value === "string"
+                            ? step.params.value
+                            : JSON.stringify(step.params.value)}
                         oninput={(e) => {
+                            const val = (e.target as HTMLInputElement).value;
                             try {
-                                updateParam(
-                                    "target",
-                                    JSON.parse(
-                                        (e.target as HTMLInputElement).value,
-                                    ),
-                                );
-                            } catch {}
+                                // 数値や真偽値、JSONオブジェクトはパースを試みる
+                                const parsed = JSON.parse(val);
+                                updateParam("value", parsed);
+                            } catch {
+                                // パースできなければ文字列として扱う
+                                updateParam("value", val);
+                            }
                         }}
+                        placeholder="e.g. 123, true, or simple string"
                     />
                 </div>
             {:else if step.type === "KeepKeys"}

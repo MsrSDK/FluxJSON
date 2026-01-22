@@ -1,8 +1,8 @@
-use serde_json::{Value, Map};
+use csv::{ReaderBuilder, WriterBuilder};
+use serde_json::{Map, Value};
 use std::fs::File;
 use std::io::BufReader;
 use tauri::command;
-use csv::{ReaderBuilder, WriterBuilder};
 
 // オプション設定用の構造体
 #[derive(serde::Deserialize)]
@@ -31,11 +31,11 @@ pub async fn import_csv(path: String, options: Option<CsvImportOptions>) -> Resu
     // ヘッダーがある場合はオブジェクトの配列として読み込む
     if opts.has_headers {
         let headers = csv_reader.headers().map_err(|e| e.to_string())?.clone();
-        
+
         for record in csv_reader.records() {
             let record = record.map_err(|e| e.to_string())?;
             let mut obj = Map::new();
-            
+
             for (i, field) in record.iter().enumerate() {
                 let key = headers.get(i).unwrap_or(&format!("col_{}", i)).to_string();
                 // 数値かどうかの簡易チェック（本来は型推論ロジックが必要）
@@ -56,13 +56,16 @@ pub async fn import_csv(path: String, options: Option<CsvImportOptions>) -> Resu
         // ヘッダーがない場合は配列の配列として読み込む
         for record in csv_reader.records() {
             let record = record.map_err(|e| e.to_string())?;
-            let row: Vec<Value> = record.iter().map(|field| {
-                if let Ok(num) = field.parse::<f64>() {
-                    Value::from(num)
-                } else {
-                    Value::String(field.to_string())
-                }
-            }).collect();
+            let row: Vec<Value> = record
+                .iter()
+                .map(|field| {
+                    if let Ok(num) = field.parse::<f64>() {
+                        Value::from(num)
+                    } else {
+                        Value::String(field.to_string())
+                    }
+                })
+                .collect();
             result.push(Value::Array(row));
         }
     }
@@ -88,29 +91,33 @@ pub async fn export_to_csv(data: Value, path: String) -> Result<(), String> {
 
         for item in array {
             if let Some(obj) = item.as_object() {
-                let row: Vec<String> = headers.iter().map(|&h| {
-                    if let Some(v) = obj.get(h) {
-                        match v {
-                            Value::String(s) => s.clone(),
-                            _ => v.to_string(),
+                let row: Vec<String> = headers
+                    .iter()
+                    .map(|&h| {
+                        if let Some(v) = obj.get(h) {
+                            match v {
+                                Value::String(s) => s.clone(),
+                                _ => v.to_string(),
+                            }
+                        } else {
+                            String::new()
                         }
-                    } else {
-                        String::new()
-                    }
-                }).collect();
+                    })
+                    .collect();
                 wtr.write_record(&row).map_err(|e| e.to_string())?;
             }
         }
-    } else if let Some(first) = array.first().and_then(|v| v.as_array()) {
+    } else if let Some(_first) = array.first().and_then(|v| v.as_array()) {
         // 配列の配列の場合
         for item in array {
             if let Some(row) = item.as_array() {
-                let record: Vec<String> = row.iter().map(|v| {
-                    match v {
+                let record: Vec<String> = row
+                    .iter()
+                    .map(|v| match v {
                         Value::String(s) => s.clone(),
                         _ => v.to_string(),
-                    }
-                }).collect();
+                    })
+                    .collect();
                 wtr.write_record(&record).map_err(|e| e.to_string())?;
             }
         }

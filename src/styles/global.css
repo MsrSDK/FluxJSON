@@ -5,6 +5,7 @@
   --text-primary: #cccccc;
   --text-muted: #858585;
   --accent: #007acc;
+  --accent-rgb: 0, 122, 204;
   --border: #3c3c3c;
   --error: #f48771;
   --header-height: 48px;
@@ -17,7 +18,8 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  overflow: hidden; /* アプリ全体でスクロールを制御 */
+  overflow: hidden;
+  /* アプリ全体でスクロールを制御 */
 }
 
 .app-container {
